@@ -248,7 +248,9 @@ struct HeroView: View {
     private var headIcon: CGFloat { size == .large ? 16 : 15 }
     private var subSize: CGFloat { isSmall ? 9.5 : 11.5 }
     private var showBar: Bool { size != .medium }
-    private var showSub: Bool { size != .medium && !slot.sub.isEmpty }
+    // Only large has room for the subtitle; on small it stole the space
+    // the 3-line title needs (158pt minus 16pt system margins is tight).
+    private var showSub: Bool { size == .large && !slot.sub.isEmpty }
     private var lessonType: String {
         slot.sub.components(separatedBy: " · ").first ?? slot.sub
     }
