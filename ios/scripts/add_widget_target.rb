@@ -85,5 +85,23 @@ bf.settings = { 'ATTRIBUTES' => ['RemoveHeadersOnCopy'] }
 # Build order: Runner depends on the widget
 runner.add_dependency(widget)
 
+# --- break the "Cycle inside Runner" -----------------------------------------
+# The .appex copy must run BEFORE Flutter's "Thin Binary" script phase,
+# otherwise xcodebuild reports a dependency cycle.
+thin = runner.build_phases.find do |p|
+  p.is_a?(Xcodeproj::Project::Object::PBXShellScriptBuildPhase) && p.name == 'Thin Binary'
+end
+if thin
+  runner.build_phases.delete(embed)
+  runner.build_phases.insert(runner.build_phases.index(thin), embed)
+end
+
+# --- Xcode 16: user script sandboxing breaks Flutter/CocoaPods scripts --------
+def kill_sandbox(cfgs)
+  cfgs.each { |c| c.build_settings['ENABLE_USER_SCRIPT_SANDBOXING'] = 'NO' }
+end
+kill_sandbox(project.build_configurations)
+project.targets.each { |t| kill_sandbox(t.build_configurations) }
+
 project.save
 puts "[+] Added #{WIDGET_NAME} target, App Group #{APP_GROUP}, embedded .appex into Runner."
