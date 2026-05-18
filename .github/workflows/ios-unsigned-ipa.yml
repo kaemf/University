@@ -36,11 +36,31 @@ jobs:
       - name: Build unsigned Runner.app (+ widget)
         run: flutter build ios --release --no-codesign
 
-      - name: Package into .ipa
+      - name: Ad-hoc sign so SideStore sees the App Group entitlement
         run: |
           set -euo pipefail
           APP="build/ios/iphoneos/Runner.app"
           test -d "$APP" || { echo "Runner.app not found"; exit 1; }
+          # A --no-codesign build has no entitlements blob, so SideStore
+          # cannot see com.apple.security.application-groups and strips it,
+          # breaking app<->widget data sharing. Ad-hoc signing with the
+          # entitlements embeds that blob; SideStore re-signs over it but
+          # reads the App Group and provisions it under the free account.
+          codesign --force --sign - \
+            --entitlements ios/ScheduleWidget/ScheduleWidget.entitlements \
+            "$APP/PlugIns/ScheduleWidget.appex"
+          codesign --force --sign - \
+            --entitlements ios/Runner/Runner.entitlements \
+            "$APP"
+          echo "--- Runner entitlements ---"
+          codesign -d --entitlements :- "$APP" 2>/dev/null | grep -A2 application-groups || true
+          echo "--- ScheduleWidget entitlements ---"
+          codesign -d --entitlements :- "$APP/PlugIns/ScheduleWidget.appex" 2>/dev/null | grep -A2 application-groups || true
+
+      - name: Package into .ipa
+        run: |
+          set -euo pipefail
+          APP="build/ios/iphoneos/Runner.app"
           echo "Embedded extensions:"; ls -1 "$APP/PlugIns" || echo "  (none — widget not embedded!)"
           rm -rf Payload && mkdir Payload
           cp -R "$APP" Payload/
