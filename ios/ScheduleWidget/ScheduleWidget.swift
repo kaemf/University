@@ -322,10 +322,12 @@ struct HeroView: View {
 
     @ViewBuilder private var title: some View {
         if isSmall {
+            // 3 lines at full size + ellipsis (NOT scaled down — that
+            // shrank long titles to ~10pt; preview keeps 14pt).
             Text(slot.title)
                 .font(.system(size: titleSize, weight: .heavy))
                 .foregroundColor(.white)
-                .lineLimit(3).minimumScaleFactor(0.7)
+                .lineLimit(3)
                 .truncationMode(.tail)
                 .fixedSize(horizontal: false, vertical: true)
         } else {
