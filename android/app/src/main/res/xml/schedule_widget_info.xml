@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="@dimen/ztu_widget_min_width"
+    android:minHeight="@dimen/ztu_widget_min_height"
+    android:minResizeWidth="@dimen/ztu_widget_min_resize_width"
+    android:minResizeHeight="@dimen/ztu_widget_min_resize_height"
+    android:maxResizeWidth="360dp"
+    android:maxResizeHeight="470dp"
+    android:updatePeriodMillis="0"
+    android:initialLayout="@layout/schedule_widget_wide"
+    android:previewImage="@drawable/widget_preview"
+    android:resizeMode="horizontal|vertical"
+    android:widgetCategory="home_screen" />
