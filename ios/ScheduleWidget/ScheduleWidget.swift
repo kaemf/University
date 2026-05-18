@@ -8,23 +8,10 @@
 
 import WidgetKit
 import SwiftUI
-import Security
 
-// SideStore (free Apple ID) rewrites the App Group id (appends the team
-// id), so resolve the real one from this extension's own entitlements at
-// runtime. Falls back to the original id for normal signing.
-private func resolveAppGroup() -> String {
-    let fallback = "group.ua.edu.ztu.ztuschedule"
-    guard let task = SecTaskCreateFromSelf(nil),
-          let value = SecTaskCopyValueForEntitlement(
-            task, "com.apple.security.application-groups" as CFString, nil),
-          let groups = value as? [String],
-          let first = groups.first
-    else { return fallback }
-    return first
-}
-
-private let appGroup = resolveAppGroup()
+// Resolved at runtime from this extension's own embedded.mobileprovision
+// (see AppGroupResolver) because SideStore rewrites the App Group id.
+private let appGroup = AppGroupResolver.current()
 
 private func defaults() -> UserDefaults? {
     UserDefaults(suiteName: appGroup)

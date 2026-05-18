@@ -19,6 +19,7 @@
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
 		9A6E03099D4DD4A5D5D3A00C /* AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB48D6D0F6F28787DA7E87F8 /* AppGroup.swift */; };
 		BE3A025D3C3DBCA49072C0DB /* ScheduleWidget.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 08DB7E32FA2F8DC58BEDD66A /* ScheduleWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		CB9CB05A0E9448CC226AB618 /* AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB48D6D0F6F28787DA7E87F8 /* AppGroup.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -377,6 +378,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				297FD0B0140A0D70FD21CBAE /* ScheduleWidget.swift in Sources */,
+				CB9CB05A0E9448CC226AB618 /* AppGroup.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
