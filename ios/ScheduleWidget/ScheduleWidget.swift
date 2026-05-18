@@ -277,7 +277,7 @@ struct HeroView: View {
             } else {
                 Spacer(minLength: 2)
             }
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
+            HStack(alignment: .bottom, spacing: 6) {
                 Text(slot.start)
                     .font(.system(size: startSize, weight: .heavy))
                     .foregroundColor(.white)
