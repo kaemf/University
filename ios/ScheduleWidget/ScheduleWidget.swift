@@ -390,8 +390,10 @@ extension View {
     @ViewBuilder
     func containerBackgroundCompat() -> some View {
         if #available(iOS 17.0, *) {
-            self.padding(14)
-                .containerBackground(for: .widget) { cardGradient }
+            // iOS 17+ already applies system content margins; adding our
+            // own padding here too caused a double (huge) inset. Let the
+            // system margin be the only one, like the stock widgets.
+            self.containerBackground(for: .widget) { cardGradient }
         } else {
             ZStack { cardGradient; self.padding(14) }
         }
