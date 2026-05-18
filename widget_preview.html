@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ScheduleWidget — точное превью (iPhone Pro 393pt)</title>
+<style>
+  :root{
+    --muted:rgb(153,163,199);
+    --card:linear-gradient(135deg,rgb(31,38,69),rgb(13,18,36));
+    --now:#5FE0A6;  --now-bg:rgba(70,215,150,.22);  --now-tint:rgba(70,215,150,.16);
+    --next:#7FA2FF; --next-bg:rgba(92,140,255,.24);  --next-tint:rgba(92,140,255,.16);
+    --tom:#F2C36B;  --tom-bg:rgba(240,185,90,.20);   --tom-tint:rgba(240,185,90,.13);
+    --more:#9AA6C6; --more-bg:rgba(255,255,255,.10);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#c9c4b6;
+    font-family:-apple-system,"SF Pro Display","Segoe UI",Roboto,sans-serif;
+    padding:40px;display:flex;flex-wrap:wrap;gap:44px;align-items:flex-start}
+  .col{display:flex;flex-direction:column;gap:8px;align-items:center}
+  .col h3{font:600 12px sans-serif;color:#3a3a3a}
+
+  /* exact iPhone Pro (393pt) widget sizes; gradient is full-bleed
+     (containerBackground), the system applies ~16pt content margins */
+  .w{background:var(--card);border-radius:22px;color:#fff;overflow:hidden;
+     box-shadow:0 10px 30px rgba(0,0,0,.25);position:relative}
+  .small{width:158px;height:158px}
+  .medium{width:338px;height:158px}
+  .large{width:338px;height:354px}
+  .safe{position:absolute;inset:16px;display:flex;flex-direction:column}
+
+  svg.s{width:1em;height:1em;fill:currentColor;flex:none;
+        vertical-align:-0.12em}
+  .tag{display:inline-block;font:800 8.5px sans-serif;border-radius:999px;
+       padding:2px 6px;white-space:nowrap;flex:none;letter-spacing:.3px}
+  .tag.now{color:var(--now);background:var(--now-bg)}
+  .tag.next{color:var(--next);background:var(--next-bg)}
+  .tag.tom{color:var(--tom);background:var(--tom-bg)}
+  .tag.more{color:var(--more);background:var(--more-bg)}
+
+  .row{display:flex;align-items:center;gap:8px;padding:6px 7px;
+       border-radius:11px;background:rgba(255,255,255,.045)}
+  .row.now{background:var(--now-tint)}
+  .row.next{background:var(--next-tint)}
+  .row.tom{background:var(--tom-tint)}
+  .time{flex:none;display:flex;flex-direction:column;line-height:1.04}
+  .time .s{font-weight:800}
+  .time .e{color:var(--muted)}
+  .ttl{flex:1;min-width:0}
+  .ttl .t{font-weight:600;white-space:nowrap;overflow:hidden;
+          text-overflow:ellipsis}
+  .ttl .sub{color:var(--muted);white-space:nowrap;overflow:hidden;
+            text-overflow:ellipsis}
+  .rowicon{color:#fff;flex:none}
+  .rowicon.now{color:var(--now)} .rowicon.next{color:var(--next)}
+  .rowicon.tom{color:var(--tom)}
+
+  .hero{display:flex;flex-direction:column}
+  .small .hero{height:100%}
+  .medium .hero{flex:1}
+  .large .hero{flex:none}
+  .hero .head{display:flex;align-items:center;gap:6px}
+  .hero .head .ic{margin-left:auto}
+  .hero .htitle{font-weight:800;display:block;white-space:nowrap;
+     overflow:hidden;text-overflow:ellipsis}
+  .small .htitle{display:-webkit-box;-webkit-box-orient:vertical;
+     -webkit-line-clamp:3;white-space:normal}
+  .hero .hsub{color:var(--muted);white-space:nowrap;overflow:hidden;
+     text-overflow:ellipsis}
+  .hero .spacer{flex:1;min-height:3px}
+  .hero .times{display:flex;align-items:flex-end;gap:6px}
+  .hero .times .s{font-weight:800}
+  .hero .times .e{color:var(--muted)}
+  .hero .times .p{margin-left:auto;color:var(--muted);font-weight:700}
+  .hero .times .ptype{margin-left:auto;text-align:right;line-height:1.05;
+     align-self:flex-end}
+  .hero .times .ptype .tt{font:700 10.5px sans-serif;color:#cdd5ef;
+     white-space:nowrap}
+  .hero .times .ptype .pn{font:700 8.5px sans-serif;color:var(--muted)}
+  .bar{height:5px;border-radius:999px;background:rgba(255,255,255,.14);
+       position:relative;overflow:hidden;margin-top:5px}
+  .bar>i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;
+         background:linear-gradient(90deg,var(--now),#79e8ff)}
+  .divider{height:1px;background:rgba(255,255,255,.10)}
+  .list{display:flex;flex-direction:column;gap:5px}
+  .note{width:100%;font:13px sans-serif;color:#444;margin-top:6px;
+        max-width:1000px;line-height:1.55}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font:600 12px sans-serif;
+           color:#333;width:100%;align-items:center}
+  .legend i{display:inline-block;width:11px;height:11px;border-radius:50%;
+            margin-right:5px;vertical-align:-1px}
+</style>
+</head>
+<body>
+
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="ic-lecture" viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H18a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H6.5a1.5 1.5 0 0 0 0 3H18a1 1 0 0 1 0 2H6.5A3.5 3.5 0 0 1 3 19.5V4.5z"/></symbol>
+ <symbol id="ic-practice" viewBox="0 0 24 24"><path d="M5 5.5A1.5 1.5 0 0 1 6.5 4h11A1.5 1.5 0 0 1 19 5.5V15H5V5.5zM2.5 16.5h19a.5.5 0 0 1 .47.67l-.6 1.66A1.5 1.5 0 0 1 19.96 20H4.04a1.5 1.5 0 0 1-1.41-1.17l-.6-1.66a.5.5 0 0 1 .47-.67z"/></symbol>
+ <symbol id="ic-lab" viewBox="0 0 24 24"><path d="M9 3a1 1 0 0 0 0 2h.5v4.2l-4.3 8.1A2.5 2.5 0 0 0 7.4 21h9.2a2.5 2.5 0 0 0 2.2-3.7L14.5 9.2V5h.5a1 1 0 1 0 0-2H9z"/></symbol>
+ <symbol id="ic-event" viewBox="0 0 24 24"><path d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1a2 2 0 0 1 2 2v2H3V6a2 2 0 0 1 2-2h1V3a1 1 0 0 1 1-1zM3 10h18v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9z"/></symbol>
+</svg>
+
+<div class="legend">
+  Точне превью під <b>iPhone Pro (393pt)</b> · фон у край, контент із
+  системним відступом 16pt:
+  <span><i style="background:#5FE0A6"></i>ЗАРАЗ</span>
+  <span><i style="background:#7FA2FF"></i>НАСТУПНА</span>
+  <span><i style="background:#F2C36B"></i>ЗАВТРА</span>
+  <span><i style="background:#9AA6C6"></i>ДАЛІ</span>
+</div>
+
+<div class="col">
+  <h3>Small 158×158</h3>
+  <div class="w small"><div class="safe">
+    <div class="hero" style="gap:4px">
+      <div class="head">
+        <span class="tag now">ЗАРАЗ</span>
+        <svg class="s ic" style="font-size:15px"><use href="#ic-lecture"/></svg>
+      </div>
+      <div class="htitle" style="font-size:14px;line-height:1.16">
+        Блокчейн, управління інноваціями та дизруптивні технології</div>
+      <div class="spacer"></div>
+      <div class="times">
+        <span class="s" style="font-size:20px">08:30</span>
+        <span class="e" style="font-size:10.5px">09:50</span>
+      </div>
+      <div class="bar"><i style="width:62%"></i></div>
+    </div>
+  </div></div>
+</div>
+
+<div class="col">
+  <h3>Small · ЗАВТРА (без бару)</h3>
+  <div class="w small"><div class="safe">
+    <div class="hero" style="gap:4px">
+      <div class="head">
+        <span class="tag tom">ЗАВТРА</span>
+        <svg class="s ic" style="font-size:15px"><use href="#ic-practice"/></svg>
+      </div>
+      <div class="htitle" style="font-size:14px;line-height:1.16">
+        ШІ в політиці та державному управлінні предмет з довгою назвою</div>
+      <div class="spacer"></div>
+      <div class="times">
+        <span class="s" style="font-size:20px">08:30</span>
+        <span class="e" style="font-size:10.5px">09:50</span>
+      </div>
+    </div>
+  </div></div>
+</div>
+
+<div class="col">
+  <h3>Medium · A — пара йде</h3>
+  <div class="w medium"><div class="safe">
+    <div class="hero" style="gap:3px">
+      <div class="head">
+        <span class="tag now">ЗАРАЗ</span>
+        <svg class="s ic" style="font-size:15px"><use href="#ic-lecture"/></svg>
+      </div>
+      <div class="htitle" style="font-size:16px">Блокчейн, управління інноваціями</div>
+      <div class="spacer"></div>
+      <div class="times">
+        <span class="s" style="font-size:20px">08:30</span>
+        <span class="e" style="font-size:11px">09:50</span>
+        <div class="ptype"><div class="tt">Лекція</div><div class="pn">ПАРА 1</div></div>
+      </div>
+    </div>
+    <div class="divider" style="margin:6px 0"></div>
+    <div class="list"><div class="row next">
+      <div class="time" style="width:44px;font-size:14px">
+        <span class="s">10:00</span><span class="e" style="font-size:8.5px">11:20</span></div>
+      <svg class="s rowicon next" style="font-size:13px"><use href="#ic-practice"/></svg>
+      <div class="ttl"><div class="t" style="font-size:12px">ШІ в політиці та державному управлінні</div>
+        <div class="sub" style="font-size:9.5px">Практичне · 312</div></div>
+      <span class="tag next">НАСТУПНА</span>
+    </div></div>
+  </div></div>
+</div>
+
+<div class="col">
+  <h3>Medium · C — день минув</h3>
+  <div class="w medium"><div class="safe">
+    <div class="hero" style="gap:3px">
+      <div class="head">
+        <span class="tag tom">ЗАВТРА</span>
+        <svg class="s ic" style="font-size:15px"><use href="#ic-practice"/></svg>
+      </div>
+      <div class="htitle" style="font-size:16px">ШІ в політиці та державному управлінні</div>
+      <div class="spacer"></div>
+      <div class="times">
+        <span class="s" style="font-size:20px">08:30</span>
+        <span class="e" style="font-size:11px">09:50</span>
+        <div class="ptype"><div class="tt">Практичне</div><div class="pn">ПАРА 1</div></div>
+      </div>
+    </div>
+    <div class="divider" style="margin:6px 0"></div>
+    <div class="list"><div class="row tom">
+      <div class="time" style="width:44px;font-size:14px">
+        <span class="s">10:00</span><span class="e" style="font-size:8.5px">11:20</span></div>
+      <svg class="s rowicon tom" style="font-size:13px"><use href="#ic-lecture"/></svg>
+      <div class="ttl"><div class="t" style="font-size:12px">Комп’ютерне проєктування систем</div>
+        <div class="sub" style="font-size:9.5px">Лекція</div></div>
+      <span class="tag tom">ЗАВТРА</span>
+    </div></div>
+  </div></div>
+</div>
+
+<div class="col">
+  <h3>Large 338×354</h3>
+  <div class="w large"><div class="safe">
+    <div class="hero" style="flex:none;gap:6px">
+      <div class="head">
+        <span class="tag now">ЗАРАЗ</span>
+        <svg class="s ic" style="font-size:16px"><use href="#ic-lecture"/></svg>
+      </div>
+      <div class="htitle" style="font-size:18px">Блокчейн, управління інноваціями</div>
+      <div class="hsub" style="font-size:11.5px">Лекція · ауд. 214</div>
+      <div class="spacer" style="flex:none;min-height:8px"></div>
+      <div class="times">
+        <span class="s" style="font-size:25px">08:30</span>
+        <span class="e" style="font-size:12.5px">09:50</span>
+        <span class="p" style="font-size:9.5px">ПАРА 1</span>
+      </div>
+      <div class="bar"><i style="width:62%"></i></div>
+    </div>
+    <div class="divider" style="margin:8px 0"></div>
+    <div class="list" style="flex:1;justify-content:space-between;gap:0">
+      <div class="row next">
+        <div class="time" style="width:50px;font-size:16px">
+          <span class="s">10:00</span><span class="e" style="font-size:9.5px">11:20</span></div>
+        <svg class="s rowicon next" style="font-size:15px"><use href="#ic-practice"/></svg>
+        <div class="ttl"><div class="t" style="font-size:13.5px">ШІ в політиці та державному управлінні</div>
+          <div class="sub" style="font-size:10.5px">Практичне · 312</div></div>
+        <span class="tag next">НАСТУПНА</span>
+      </div>
+      <div class="row tom">
+        <div class="time" style="width:50px;font-size:16px">
+          <span class="s">11:40</span><span class="e" style="font-size:9.5px">13:00</span></div>
+        <svg class="s rowicon tom" style="font-size:15px"><use href="#ic-lecture"/></svg>
+        <div class="ttl"><div class="t" style="font-size:13.5px">Комп’ютерне проєктування систем</div>
+          <div class="sub" style="font-size:10.5px">Лекція</div></div>
+        <span class="tag tom">ЗАВТРА</span>
+      </div>
+      <div class="row tom">
+        <div class="time" style="width:50px;font-size:16px">
+          <span class="s">13:30</span><span class="e" style="font-size:9.5px">14:50</span></div>
+        <svg class="s rowicon tom" style="font-size:15px"><use href="#ic-practice"/></svg>
+        <div class="ttl"><div class="t" style="font-size:13.5px">Мови інтелектуального аналізу даних</div>
+          <div class="sub" style="font-size:10.5px">Практичне</div></div>
+        <span class="tag tom">ЗАВТРА</span>
+      </div>
+      <div class="row tom">
+        <div class="time" style="width:50px;font-size:16px">
+          <span class="s">15:00</span><span class="e" style="font-size:9.5px">16:20</span></div>
+        <svg class="s rowicon tom" style="font-size:15px"><use href="#ic-lecture"/></svg>
+        <div class="ttl"><div class="t" style="font-size:13.5px">Архітектура та адміністрування БД</div>
+          <div class="sub" style="font-size:10.5px">Лекція</div></div>
+        <span class="tag tom">ЗАВТРА</span>
+      </div>
+    </div>
+  </div></div>
+</div>
+
+<p class="note">Тепер 1:1 під реальний рендер: точні розміри віджетів
+(iPhone Pro 393pt), фон-градієнт у самий край (як containerBackground),
+а весь контент усередині <b>системного відступу 16pt</b> (саме так iOS 17
+малює, бо ми лишили системні margins). Small показано у двох станах:
+з прогрес-баром (ЗАРАЗ) і без (ЗАВТРА). Якщо ок — переношу ці значення
+1:1 у <code>ScheduleWidget.swift</code>.</p>
+</body>
+</html>

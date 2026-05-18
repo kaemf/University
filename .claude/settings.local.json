@@ -1,7 +1,0 @@
-{
-  "permissions": {
-    "allow": [
-      "WebFetch(domain:rozklad.ztu.edu.ua)"
-    ]
-  }
-}

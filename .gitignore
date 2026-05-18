@@ -68,3 +68,6 @@ DerivedData/
 *.ipa
 *.apk
 *.aab
+
+# Claude Code local files
+.claude/
