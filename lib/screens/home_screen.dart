@@ -125,14 +125,25 @@ class _HomeScreenState extends State<HomeScreen> {
         onRetry: () => s.refresh(),
       );
     }
-    return PageView(
-      controller: _controller,
-      onPageChanged: (i) => setState(() => _page = i),
-      children: [
-        _TodayTomorrow(s, nowKey: _nowKey),
-        _WeekView(s),
-        _AllView(s),
-      ],
+    // Soft fade at the bottom so scrolling content doesn't end in a hard
+    // cut against the screen edge.
+    return ShaderMask(
+      shaderCallback: (rect) => const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Colors.white, Colors.white, Colors.transparent],
+        stops: [0.0, 0.95, 1.0],
+      ).createShader(rect),
+      blendMode: BlendMode.dstIn,
+      child: PageView(
+        controller: _controller,
+        onPageChanged: (i) => setState(() => _page = i),
+        children: [
+          _TodayTomorrow(s, nowKey: _nowKey),
+          _WeekView(s),
+          _AllView(s),
+        ],
+      ),
     );
   }
 }
