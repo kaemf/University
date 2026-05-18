@@ -149,10 +149,10 @@ struct StateTag: View {
         let k = stateKind(state)
         let (fg, bg, _) = stateColors(k)
         Text(shortState(state))
-            .font(.system(size: 9, weight: .heavy))
+            .font(.system(size: 8.5, weight: .heavy))
             .lineLimit(1).fixedSize()
             .foregroundColor(fg)
-            .padding(.horizontal, 7).padding(.vertical, 2)
+            .padding(.horizontal, 6).padding(.vertical, 2)
             .background(Capsule().fill(bg))
     }
 }
@@ -184,22 +184,22 @@ struct RowView: View {
     var body: some View {
         let k = stateKind(slot.state)
         let (fg, _, tint) = stateColors(k)
-        HStack(spacing: 9) {
+        HStack(spacing: 8) {
             TimeColumn(start: slot.start, end: slot.end,
-                       big: compact ? 15 : 17)
+                       big: compact ? 14 : 16)
             Image(systemName: sfSymbol(slot.icon))
                 .font(.system(size: compact ? 13 : 15))
                 .foregroundColor(k == .more ? .white : fg)
                 .frame(width: 20)
             VStack(alignment: .leading, spacing: 1) {
                 Text(slot.title)
-                    .font(.system(size: compact ? 12.5 : 14,
+                    .font(.system(size: compact ? 12 : 13.5,
                                   weight: .semibold))
                     .foregroundColor(.white)
                     .lineLimit(1).truncationMode(.tail)
                 if !slot.sub.isEmpty {
                     Text(slot.sub)
-                        .font(.system(size: compact ? 10 : 11))
+                        .font(.system(size: compact ? 9.5 : 10.5))
                         .foregroundColor(cMuted)
                         .lineLimit(1).truncationMode(.tail)
                 }
@@ -210,9 +210,9 @@ struct RowView: View {
             }
         }
         .padding(.vertical, compact ? 6 : 7)
-        .padding(.horizontal, 8)
+        .padding(.horizontal, 7)
         .background(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
+            RoundedRectangle(cornerRadius: 11, style: .continuous)
                 .fill(tint))
     }
 }
@@ -225,15 +225,28 @@ struct HeroView: View {
     let size: HeroSize
 
     private var isSmall: Bool { size == .small }
-    private var titleSize: CGFloat { isSmall ? 15 : 18 }
+    private var titleSize: CGFloat {
+        switch size { case .small: return 14
+                       case .medium: return 16
+                       case .large: return 18 }
+    }
     private var startSize: CGFloat {
         switch size { case .small: return 20
-                       case .medium: return 22
-                       case .large: return 26 }
+                       case .medium: return 20
+                       case .large: return 25 }
     }
     private var endSize: CGFloat {
-        isSmall ? 11 : (size == .large ? 13 : 12)
+        switch size { case .small: return 10.5
+                       case .medium: return 11
+                       case .large: return 12.5 }
     }
+    private var heroGap: CGFloat {
+        switch size { case .small: return 4
+                       case .medium: return 3
+                       case .large: return 6 }
+    }
+    private var headIcon: CGFloat { size == .large ? 16 : 15 }
+    private var subSize: CGFloat { isSmall ? 9.5 : 11.5 }
     private var showBar: Bool { size != .medium }
     private var showSub: Bool { size != .medium && !slot.sub.isEmpty }
     private var lessonType: String {
@@ -241,23 +254,27 @@ struct HeroView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: isSmall ? 5 : 7) {
+        VStack(alignment: .leading, spacing: heroGap) {
             HStack(spacing: 6) {
                 StateTag(state: slot.state.isEmpty
                          ? "РОЗКЛАД" : slot.state)
                 Spacer(minLength: 4)
                 Image(systemName: sfSymbol(slot.icon))
-                    .font(.system(size: isSmall ? 14 : 16))
+                    .font(.system(size: headIcon))
                     .foregroundColor(.white)
             }
             title
             if showSub {
                 Text(slot.sub)
-                    .font(.system(size: isSmall ? 10 : 12))
+                    .font(.system(size: subSize))
                     .foregroundColor(cMuted)
                     .lineLimit(1).truncationMode(.tail)
             }
-            Spacer(minLength: 2)
+            if size == .large {
+                Spacer().frame(height: 8)
+            } else {
+                Spacer(minLength: 2)
+            }
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(slot.start)
                     .font(.system(size: startSize, weight: .heavy))
@@ -273,18 +290,18 @@ struct HeroView: View {
                     VStack(alignment: .trailing, spacing: 1) {
                         if !lessonType.isEmpty {
                             Text(lessonType)
-                                .font(.system(size: 11, weight: .bold))
+                                .font(.system(size: 10.5, weight: .bold))
                                 .foregroundColor(Color(red: 0.804,
                                     green: 0.835, blue: 0.937))
                                 .lineLimit(1)
                         }
                         Text(slot.pair)
-                            .font(.system(size: 9, weight: .bold))
+                            .font(.system(size: 8.5, weight: .bold))
                             .foregroundColor(cMuted).lineLimit(1)
                     }
                 } else if size == .large {
                     Text(slot.pair)
-                        .font(.system(size: 10, weight: .bold))
+                        .font(.system(size: 9.5, weight: .bold))
                         .foregroundColor(cMuted).lineLimit(1)
                         .fixedSize(horizontal: true, vertical: false)
                 }
@@ -334,19 +351,18 @@ struct ScheduleWidgetEntryView: View {
                 case .systemSmall:
                     HeroView(slot: shown[0], progress: entry.progress,
                              size: .small)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                 case .systemMedium:
                     let rows = Array(shown.dropFirst().prefix(1))
                     VStack(spacing: 0) {
-                        Spacer(minLength: 0)
                         HeroView(slot: shown[0], progress: entry.progress,
                                  size: .medium)
                         if !rows.isEmpty {
                             Divider()
                                 .background(Color.white.opacity(0.10))
-                                .padding(.vertical, 5)
+                                .padding(.vertical, 6)
                             RowView(slot: rows[0], compact: true)
                         }
-                        Spacer(minLength: 0)
                     }
                     .frame(maxHeight: .infinity)
                 default:
@@ -357,7 +373,7 @@ struct ScheduleWidgetEntryView: View {
                         if !rows.isEmpty {
                             Divider()
                                 .background(Color.white.opacity(0.10))
-                                .padding(.vertical, 7)
+                                .padding(.vertical, 8)
                             ForEach(rows.indices, id: \.self) { i in
                                 RowView(slot: rows[i], compact: false)
                                 if i != rows.count - 1 {
@@ -395,7 +411,7 @@ extension View {
             // system margin be the only one, like the stock widgets.
             self.containerBackground(for: .widget) { cardGradient }
         } else {
-            ZStack { cardGradient; self.padding(14) }
+            ZStack { cardGradient; self.padding(16) }
         }
     }
 }
