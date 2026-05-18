@@ -1,5 +1,6 @@
 import 'package:workmanager/workmanager.dart';
 
+import 'app_group.dart';
 import 'cache.dart';
 import 'notifications.dart';
 import 'schedule_repository.dart';
@@ -14,6 +15,7 @@ const _taskRefresh = 'ztu_refresh';
 void backgroundCallback() {
   Workmanager().executeTask((task, _) async {
     if (task == _taskRefresh) {
+      await configureWidgetAppGroup();
       final repo = ScheduleRepository();
       final result = await repo.refresh();
       if (result == RefreshResult.updated &&

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:home_widget/home_widget.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
 
+import 'services/app_group.dart';
 import 'services/background.dart';
 import 'services/notifications.dart';
 import 'state/app_state.dart';
@@ -14,7 +14,7 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // iOS: share data with the WidgetKit extension via an App Group.
   // Harmless on Android (ignored there).
-  await HomeWidget.setAppGroupId('group.ua.edu.ztu.ztuschedule');
+  await configureWidgetAppGroup();
   await initializeDateFormatting('uk');
   await Notifications.init();
   await Background.init();

@@ -21,5 +21,18 @@ import workmanager_apple
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+
+    // Hand the runtime-resolved App Group to Dart so home_widget writes to
+    // the suite SideStore actually provisioned (it rewrites the id).
+    if let messenger = engineBridge.pluginRegistry
+      .registrar(forPlugin: "ZtuAppGroup")?.messenger() {
+      let channel = FlutterMethodChannel(
+        name: "ztu/appgroup", binaryMessenger: messenger)
+      channel.setMethodCallHandler { call, reply in
+        reply(call.method == "get"
+          ? AppGroupResolver.current()
+          : FlutterMethodNotImplemented)
+      }
+    }
   }
 }
