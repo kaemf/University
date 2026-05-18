@@ -33,9 +33,12 @@ group = project.main_group.find_subpath(WIDGET_NAME, true)
 group.set_source_tree('SOURCE_ROOT')
 group.set_path(WIDGET_NAME)
 
-swift_ref = group.new_reference("#{WIDGET_NAME}/#{WIDGET_NAME}.swift")
-group.new_reference("#{WIDGET_NAME}/Info.plist")
-group.new_reference("#{WIDGET_NAME}/#{WIDGET_NAME}.entitlements")
+# Paths are relative to the group, whose own path is already WIDGET_NAME,
+# so reference just the file names (no WIDGET_NAME/ prefix — that doubled
+# the path and broke the build).
+swift_ref = group.new_reference("#{WIDGET_NAME}.swift")
+group.new_reference('Info.plist')
+group.new_reference("#{WIDGET_NAME}.entitlements")
 
 # Reset the compile-sources phase to exactly our one swift file
 widget.source_build_phase.clear

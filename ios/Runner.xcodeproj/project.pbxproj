@@ -80,9 +80,9 @@
 		97C146FD1CF9000F007C117D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		97C147001CF9000F007C117D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		A71FBEA223D24FFCAD671B73 /* ScheduleWidget.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; name = ScheduleWidget.entitlements; path = ScheduleWidget/ScheduleWidget.entitlements; sourceTree = "<group>"; };
-		B50EC0F8150B021B69A87AFC /* ScheduleWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ScheduleWidget.swift; path = ScheduleWidget/ScheduleWidget.swift; sourceTree = "<group>"; };
-		D3D1EFD33B85EAF6548606B6 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; name = Info.plist; path = ScheduleWidget/Info.plist; sourceTree = "<group>"; };
+		A71FBEA223D24FFCAD671B73 /* ScheduleWidget.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; name = ScheduleWidget.entitlements; path = ScheduleWidget.entitlements; sourceTree = "<group>"; };
+		B50EC0F8150B021B69A87AFC /* ScheduleWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ScheduleWidget.swift; path = ScheduleWidget.swift; sourceTree = "<group>"; };
+		D3D1EFD33B85EAF6548606B6 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; name = Info.plist; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
