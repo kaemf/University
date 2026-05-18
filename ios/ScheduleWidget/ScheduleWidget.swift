@@ -97,31 +97,63 @@ private let cardGradient = LinearGradient(
     startPoint: .topLeading, endPoint: .bottomTrailing)
 
 private let accentGradient = LinearGradient(
-    colors: [Color(red: 0.36, green: 0.55, blue: 1.0),
-             Color(red: 0.61, green: 0.42, blue: 1.0)],
+    colors: [Color(red: 0.373, green: 0.878, blue: 0.651),
+             Color(red: 0.475, green: 0.910, blue: 1.0)],
     startPoint: .leading, endPoint: .trailing)
 
 private let cMuted = Color(red: 0.60, green: 0.64, blue: 0.78)
 
-private let cAccent = Color(red: 0.55, green: 0.66, blue: 1.0)
+enum SState { case now, next, tom, more }
+
+private func stateKind(_ s: String) -> SState {
+    if s.contains("ЗАВТРА") { return .tom }
+    if s.contains("ЗАРАЗ") { return .now }
+    if s.contains("НАСТУПНА") { return .next }
+    if s.contains("ДАЛІ") { return .more }
+    return .more
+}
 
 private func shortState(_ s: String) -> String {
     if s.contains("ЗАВТРА") { return "ЗАВТРА" }
     if s.contains("ЗАРАЗ") { return "ЗАРАЗ" }
-    if s.contains("НАСТУПНА") || s.contains("ДАЛІ") { return "ДАЛІ" }
-    return s
+    if s.contains("НАСТУПНА") { return "НАСТУПНА" }
+    if s.contains("ДАЛІ") { return "ДАЛІ" }
+    return s.isEmpty ? "РОЗКЛАД" : s
+}
+
+// (text, tag background, row tint) per state — HEX из превью.
+private func stateColors(_ k: SState) -> (Color, Color, Color) {
+    switch k {
+    case .now:
+        return (Color(red: 0.373, green: 0.878, blue: 0.651),
+                Color(red: 0.275, green: 0.843, blue: 0.588).opacity(0.22),
+                Color(red: 0.275, green: 0.843, blue: 0.588).opacity(0.16))
+    case .next:
+        return (Color(red: 0.498, green: 0.635, blue: 1.0),
+                Color(red: 0.361, green: 0.549, blue: 1.0).opacity(0.24),
+                Color(red: 0.361, green: 0.549, blue: 1.0).opacity(0.16))
+    case .tom:
+        return (Color(red: 0.949, green: 0.765, blue: 0.420),
+                Color(red: 0.941, green: 0.725, blue: 0.353).opacity(0.20),
+                Color(red: 0.941, green: 0.725, blue: 0.353).opacity(0.13))
+    case .more:
+        return (Color(red: 0.604, green: 0.651, blue: 0.776),
+                Color.white.opacity(0.10),
+                Color.white.opacity(0.045))
+    }
 }
 
 struct StateTag: View {
-    let text: String
+    let state: String
     var body: some View {
-        Text(text)
+        let k = stateKind(state)
+        let (fg, bg, _) = stateColors(k)
+        Text(shortState(state))
             .font(.system(size: 9, weight: .heavy))
             .lineLimit(1).fixedSize()
-            .foregroundColor(Color(red: 0.70, green: 0.78, blue: 1.0))
+            .foregroundColor(fg)
             .padding(.horizontal, 7).padding(.vertical, 2)
-            .background(Capsule().fill(
-                Color(red: 0.36, green: 0.55, blue: 1.0).opacity(0.22)))
+            .background(Capsule().fill(bg))
     }
 }
 
@@ -150,12 +182,14 @@ struct RowView: View {
     let slot: LessonSlot
     let compact: Bool
     var body: some View {
+        let k = stateKind(slot.state)
+        let (fg, _, tint) = stateColors(k)
         HStack(spacing: 9) {
             TimeColumn(start: slot.start, end: slot.end,
                        big: compact ? 15 : 17)
             Image(systemName: sfSymbol(slot.icon))
                 .font(.system(size: compact ? 13 : 15))
-                .foregroundColor(slot.accent ? cAccent : .white)
+                .foregroundColor(k == .more ? .white : fg)
                 .frame(width: 20)
             VStack(alignment: .leading, spacing: 1) {
                 Text(slot.title)
@@ -172,63 +206,84 @@ struct RowView: View {
             }
             Spacer(minLength: 4)
             if !slot.state.isEmpty {
-                StateTag(text: shortState(slot.state))
+                StateTag(state: slot.state)
             }
         }
         .padding(.vertical, compact ? 6 : 7)
         .padding(.horizontal, 8)
         .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(slot.accent
-                      ? Color(red: 0.36, green: 0.55, blue: 1.0)
-                          .opacity(0.16)
-                      : Color.white.opacity(0.045)))
+                .fill(tint))
     }
 }
+
+enum HeroSize { case small, medium, large }
 
 struct HeroView: View {
     let slot: LessonSlot
     let progress: Int
-    var compact: Bool = false
+    let size: HeroSize
+
+    private var isSmall: Bool { size == .small }
+    private var titleSize: CGFloat { isSmall ? 15 : 18 }
+    private var startSize: CGFloat { size == .large ? 26 : 22 }
+    private var endSize: CGFloat {
+        isSmall ? 11 : (size == .large ? 13 : 12)
+    }
+    private var showBar: Bool { size != .medium }
+    private var showSub: Bool { size != .medium && !slot.sub.isEmpty }
+    private var lessonType: String {
+        slot.sub.components(separatedBy: " · ").first ?? slot.sub
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: compact ? 5 : 7) {
+        VStack(alignment: .leading, spacing: isSmall ? 5 : 7) {
             HStack(spacing: 6) {
-                StateTag(text: slot.state.isEmpty
-                         ? "РОЗКЛАД" : shortState(slot.state))
+                StateTag(state: slot.state.isEmpty
+                         ? "РОЗКЛАД" : slot.state)
                 Spacer(minLength: 4)
                 Image(systemName: sfSymbol(slot.icon))
-                    .font(.system(size: compact ? 14 : 16))
+                    .font(.system(size: isSmall ? 14 : 16))
                     .foregroundColor(.white)
             }
-            Text(slot.title)
-                .font(.system(size: compact ? 15 : 18, weight: .heavy))
-                .foregroundColor(.white)
-                .lineLimit(compact ? 3 : 2)
-                .minimumScaleFactor(0.7)
-                .fixedSize(horizontal: false, vertical: true)
-            if !slot.sub.isEmpty {
+            title
+            if showSub {
                 Text(slot.sub)
-                    .font(.system(size: compact ? 10 : 12))
+                    .font(.system(size: isSmall ? 10 : 12))
                     .foregroundColor(cMuted)
                     .lineLimit(1).truncationMode(.tail)
             }
             Spacer(minLength: 2)
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(slot.start)
-                    .font(.system(size: compact ? 22 : 26, weight: .heavy))
+                    .font(.system(size: startSize, weight: .heavy))
                     .foregroundColor(.white)
-                    .minimumScaleFactor(0.5)
+                    .lineLimit(1).minimumScaleFactor(0.5)
                 Text(slot.end)
-                    .font(.system(size: compact ? 11 : 13))
-                    .foregroundColor(cMuted)
+                    .font(.system(size: endSize))
+                    .foregroundColor(cMuted).lineLimit(1)
                 Spacer(minLength: 4)
-                Text(slot.pair)
-                    .font(.system(size: compact ? 8.5 : 10, weight: .bold))
-                    .foregroundColor(cMuted)
+                if size == .medium {
+                    VStack(alignment: .trailing, spacing: 1) {
+                        if !lessonType.isEmpty {
+                            Text(lessonType)
+                                .font(.system(size: 11, weight: .bold))
+                                .foregroundColor(Color(red: 0.804,
+                                    green: 0.835, blue: 0.937))
+                                .lineLimit(1)
+                        }
+                        Text(slot.pair)
+                            .font(.system(size: 9, weight: .bold))
+                            .foregroundColor(cMuted).lineLimit(1)
+                    }
+                } else {
+                    Text(slot.pair)
+                        .font(.system(size: isSmall ? 8.5 : 10,
+                                      weight: .bold))
+                        .foregroundColor(cMuted).lineLimit(1)
+                }
             }
-            .lineLimit(1)
-            .fixedSize(horizontal: false, vertical: true)
-            if progress > 0 {
+            if showBar && progress > 0 {
                 GeometryReader { g in
                     ZStack(alignment: .leading) {
                         Capsule().fill(Color.white.opacity(0.14))
@@ -239,6 +294,22 @@ struct HeroView: View {
                     }
                 }.frame(height: 5)
             }
+        }
+    }
+
+    @ViewBuilder private var title: some View {
+        if isSmall {
+            Text(slot.title)
+                .font(.system(size: titleSize, weight: .heavy))
+                .foregroundColor(.white)
+                .lineLimit(3).minimumScaleFactor(0.7)
+                .truncationMode(.tail)
+                .fixedSize(horizontal: false, vertical: true)
+        } else {
+            Text(slot.title)
+                .font(.system(size: titleSize, weight: .heavy))
+                .foregroundColor(.white)
+                .lineLimit(1).truncationMode(.tail)
         }
     }
 }
@@ -256,29 +327,40 @@ struct ScheduleWidgetEntryView: View {
                 switch family {
                 case .systemSmall:
                     HeroView(slot: shown[0], progress: entry.progress,
-                             compact: true)
+                             size: .small)
                 case .systemMedium:
-                    VStack(spacing: 5) {
-                        ForEach(Array(shown.prefix(3))) {
-                            RowView(slot: $0, compact: true)
+                    let rows = Array(shown.dropFirst().prefix(1))
+                    VStack(spacing: 0) {
+                        Spacer(minLength: 0)
+                        HeroView(slot: shown[0], progress: entry.progress,
+                                 size: .medium)
+                        if !rows.isEmpty {
+                            Divider()
+                                .background(Color.white.opacity(0.10))
+                                .padding(.vertical, 5)
+                            RowView(slot: rows[0], compact: true)
                         }
                         Spacer(minLength: 0)
                     }
+                    .frame(maxHeight: .infinity)
                 default:
-                    VStack(spacing: 6) {
-                        HeroView(slot: shown[0], progress: entry.progress)
-                            .frame(maxHeight: 130)
-                        if shown.count > 1 {
+                    let rows = Array(shown.dropFirst().prefix(4))
+                    VStack(spacing: 0) {
+                        HeroView(slot: shown[0], progress: entry.progress,
+                                 size: .large)
+                        if !rows.isEmpty {
                             Divider()
                                 .background(Color.white.opacity(0.10))
-                            VStack(spacing: 5) {
-                                ForEach(Array(shown.dropFirst().prefix(4))) {
-                                    RowView(slot: $0, compact: false)
+                                .padding(.vertical, 7)
+                            ForEach(rows.indices, id: \.self) { i in
+                                RowView(slot: rows[i], compact: false)
+                                if i != rows.count - 1 {
+                                    Spacer(minLength: 5)
                                 }
                             }
                         }
-                        Spacer(minLength: 0)
                     }
+                    .frame(maxHeight: .infinity, alignment: .top)
                 }
             }
         }
