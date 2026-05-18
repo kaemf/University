@@ -226,7 +226,11 @@ struct HeroView: View {
 
     private var isSmall: Bool { size == .small }
     private var titleSize: CGFloat { isSmall ? 15 : 18 }
-    private var startSize: CGFloat { size == .large ? 26 : 22 }
+    private var startSize: CGFloat {
+        switch size { case .small: return 20
+                       case .medium: return 22
+                       case .large: return 26 }
+    }
     private var endSize: CGFloat {
         isSmall ? 11 : (size == .large ? 13 : 12)
     }
@@ -258,10 +262,12 @@ struct HeroView: View {
                 Text(slot.start)
                     .font(.system(size: startSize, weight: .heavy))
                     .foregroundColor(.white)
-                    .lineLimit(1).minimumScaleFactor(0.5)
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
                 Text(slot.end)
                     .font(.system(size: endSize))
                     .foregroundColor(cMuted).lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
                 Spacer(minLength: 4)
                 if size == .medium {
                     VStack(alignment: .trailing, spacing: 1) {
@@ -276,11 +282,11 @@ struct HeroView: View {
                             .font(.system(size: 9, weight: .bold))
                             .foregroundColor(cMuted).lineLimit(1)
                     }
-                } else {
+                } else if size == .large {
                     Text(slot.pair)
-                        .font(.system(size: isSmall ? 8.5 : 10,
-                                      weight: .bold))
+                        .font(.system(size: 10, weight: .bold))
                         .foregroundColor(cMuted).lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
                 }
             }
             if showBar && progress > 0 {

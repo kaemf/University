@@ -374,7 +374,7 @@ class _TodayTomorrow extends StatelessWidget {
             : -1;
 
     return ListView(
-      padding: const EdgeInsets.only(bottom: 28),
+      padding: const EdgeInsets.only(bottom: 48),
       children: [
         _DayGroup(
           title: 'Сьогодні',
@@ -409,7 +409,7 @@ class _WeekView extends StatelessWidget {
     final monday = DateTime(now.year, now.month, now.day)
         .subtract(Duration(days: now.weekday - 1));
     return ListView(
-      padding: const EdgeInsets.only(bottom: 28),
+      padding: const EdgeInsets.only(bottom: 48),
       children: [
         for (var i = 0; i < 6; i++)
           Builder(builder: (_) {
@@ -439,7 +439,7 @@ class _AllView extends StatelessWidget {
     final names = s.schedule!.weekNames;
     final ref = DateTime(2026, 1, 5);
     return ListView(
-      padding: const EdgeInsets.only(bottom: 28),
+      padding: const EdgeInsets.only(bottom: 48),
       children: [
         for (final w in names) ...[
           Padding(
