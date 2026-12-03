@@ -1,4 +1,4 @@
-**English** | [Українська](README.uk.md)
+**English** | [Українська](README.uk.md) | [Русский](README.ru.md)
 
 # University (ZTU Schedule)
 
@@ -62,3 +62,7 @@ flutter test
 ```
 
 For iOS widget setup and unsigned `.ipa` CI builds, see [IOS_DEPLOY.md](IOS_DEPLOY.md).
+
+## License
+
+[MIT](LICENSE)

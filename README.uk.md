@@ -1,4 +1,4 @@
-[English](README.md) | **Українська**
+[English](README.md) | **Українська** | [Русский](README.ru.md)
 
 # University (ZTU Schedule)
 
@@ -27,3 +27,7 @@ flutter run
 flutter analyze
 flutter test
 ```
+
+## Ліцензія
+
+[MIT](LICENSE)
