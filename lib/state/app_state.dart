@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../models/group_info.dart';
 import '../models/lesson.dart';
 import '../services/cache.dart';
 import '../services/notifications.dart';
@@ -18,6 +19,12 @@ class AppState extends ChangeNotifier {
   String? errorMessage;
 
   bool signedIn = false;
+  int? groupId;
+  String? groupName;
+  List<GroupInfo> groups = const [];
+  bool loadingGroups = false;
+  String? groupsError;
+
   bool filterEnabled = false;
   bool weekFlip = false;
   Set<String> selectedSubjects = {};
@@ -28,18 +35,32 @@ class AppState extends ChangeNotifier {
     weekFlip = await _cache.parityFlip();
     selectedSubjects = await _cache.selectedSubjects();
     schedule = await _repo.cached();
+    groupId = await _repo.selectedGroupId();
+    groupName = await _repo.selectedGroupName() ?? schedule?.groupName;
+    // Preserve seamless upgrade for already-logged-in users who have cache.
+    if (signedIn && groupId == null && schedule != null) {
+      groupId = await _cache.groupId();
+      groupName ??= schedule!.groupName;
+    }
     notifyListeners();
     await _syncWidget();
-    if (signedIn) await refresh();
+    if (signedIn && groupId != null) await refresh();
   }
 
   Future<bool> signIn(String login, String password) async {
     status = LoadStatus.loading;
+    errorMessage = null;
     notifyListeners();
     try {
       await _repo.signIn(login, password);
       signedIn = true;
-      await refresh();
+      groupId = null;
+      groupName = null;
+      schedule = null;
+      groups = const [];
+      groupsError = null;
+      status = LoadStatus.initial;
+      notifyListeners();
       return true;
     } catch (e) {
       status = LoadStatus.error;
@@ -49,11 +70,46 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  Future<void> loadGroups({bool force = false}) async {
+    if (loadingGroups) return;
+    if (!force && groups.isNotEmpty) return;
+    loadingGroups = true;
+    groupsError = null;
+    notifyListeners();
+    try {
+      groups = await _repo.fetchGroups();
+    } catch (e) {
+      groupsError = e.toString();
+    } finally {
+      loadingGroups = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> selectGroup(int id, {String? name}) async {
+    await _repo.selectGroup(id, name);
+    groupId = id;
+    groupName = (name != null && name.trim().isNotEmpty) ? name.trim() : null;
+    schedule = null;
+    errorMessage = null;
+    notifyListeners();
+    await refresh();
+    if (schedule != null && schedule!.groupName.isNotEmpty) {
+      groupName = schedule!.groupName;
+      notifyListeners();
+    }
+  }
+
   Future<void> signOut() async {
     await _repo.signOut();
     signedIn = false;
+    groupId = null;
+    groupName = null;
+    groups = const [];
+    groupsError = null;
     schedule = null;
     status = LoadStatus.initial;
+    errorMessage = null;
     notifyListeners();
   }
 
@@ -62,6 +118,9 @@ class AppState extends ChangeNotifier {
     notifyListeners();
     final result = await _repo.refresh();
     schedule = await _repo.cached();
+    if (schedule != null && schedule!.groupName.isNotEmpty) {
+      groupName = schedule!.groupName;
+    }
     if (result == RefreshResult.authFailed) {
       status = LoadStatus.error;
       errorMessage = 'Сесія недійсна — увійдіть знову';

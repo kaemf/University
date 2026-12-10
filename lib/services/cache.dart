@@ -13,6 +13,7 @@ class Cache {
   static const _kFilterOn = 'filter_enabled';
   static const _kParityFlip = 'parity_flip';
   static const _kGroupId = 'group_id';
+  static const _kGroupName = 'group_name';
 
   Future<SharedPreferences> get _p => SharedPreferences.getInstance();
 
@@ -53,7 +54,30 @@ class Cache {
   Future<void> setParityFlip(bool v) async =>
       (await _p).setBool(_kParityFlip, v);
 
-  Future<int> groupId() async => (await _p).getInt(_kGroupId) ?? 459;
+  Future<int?> selectedGroupId() async => (await _p).getInt(_kGroupId);
+
+  Future<int> groupId() async => (await selectedGroupId()) ?? 459;
 
   Future<void> setGroupId(int id) async => (await _p).setInt(_kGroupId, id);
+
+  Future<String?> groupName() async => (await _p).getString(_kGroupName);
+
+  Future<void> setGroup(int id, [String? name]) async {
+    final p = await _p;
+    await p.setInt(_kGroupId, id);
+    final trimmed = name?.trim() ?? '';
+    if (trimmed.isNotEmpty) {
+      await p.setString(_kGroupName, trimmed);
+    } else {
+      await p.remove(_kGroupName);
+    }
+  }
+
+  Future<void> clearSessionData() async {
+    final p = await _p;
+    await p.remove(_kSchedule);
+    await p.remove(_kRawHtml);
+    await p.remove(_kGroupId);
+    await p.remove(_kGroupName);
+  }
 }

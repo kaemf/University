@@ -5,6 +5,7 @@ import '../services/cache.dart';
 import '../state/app_state.dart';
 import '../ui/theme.dart';
 import '../widgets/glass.dart';
+import 'group_select_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -40,6 +41,27 @@ class SettingsScreen extends StatelessWidget {
                         horizontal: 6, vertical: 4),
                     child: Column(
                       children: [
+                        ListTile(
+                          leading: const Icon(Icons.groups_rounded),
+                          title: const Text('Група'),
+                          subtitle: Text(
+                            [
+                              if ((s.groupName ?? s.schedule?.groupName ?? '')
+                                  .isNotEmpty)
+                                s.groupName ?? s.schedule!.groupName,
+                              if (s.groupId != null) 'ID ${s.groupId}',
+                            ].join(' · '),
+                            style: const TextStyle(color: AppColors.textMuted),
+                          ),
+                          trailing: const Icon(Icons.chevron_right_rounded),
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  const GroupSelectScreen(allowBack: true),
+                            ),
+                          ),
+                        ),
                         SwitchListTile(
                           title: const Text('Фільтр за предметами'),
                           subtitle: const Text(

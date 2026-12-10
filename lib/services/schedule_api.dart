@@ -25,6 +25,7 @@ class AuthException implements Exception {
 class ScheduleApi {
   static const _base = 'https://rozklad.ztu.edu.ua';
   static const _loginPath = '/schedule/users/login';
+  static const _groupListPath = '/schedule/group/list';
 
   late final Dio _dio;
   late final PersistCookieJar _jar;
@@ -73,14 +74,30 @@ class ScheduleApi {
     }
   }
 
+  /// Fetches raw HTML from an authenticated [path]. Returns null if the
+  /// session expired (caller should re-login and retry).
+  Future<String?> _fetchAuthenticatedHtml(String path) async {
+    await _ensureInit();
+    final resp = await _dio.get(path);
+    if (resp.statusCode == 302) return null; // session expired
+    final body = resp.data;
+    if (body is! String) return null;
+    if (_looksLikeLoginPage(body)) return null;
+    return body;
+  }
+
+  bool _looksLikeLoginPage(String html) =>
+      html.contains('name="login"') && html.contains('name="password"');
+
   /// Fetches the raw schedule HTML for a group id. Returns null if the
   /// session expired (caller should re-login and retry).
-  Future<String?> fetchGroupHtml(int groupId) async {
-    await _ensureInit();
-    final resp = await _dio.get('/schedule/group?id=$groupId');
-    if (resp.statusCode == 302) return null; // session expired
-    return resp.data as String;
-  }
+  Future<String?> fetchGroupHtml(int groupId) =>
+      _fetchAuthenticatedHtml('/schedule/group?id=$groupId');
+
+  /// Fetches the raw HTML of `/schedule/group/list`. Returns null if the
+  /// session expired.
+  Future<String?> fetchGroupListHtml() =>
+      _fetchAuthenticatedHtml(_groupListPath);
 
   Future<void> logout() async {
     await _ensureInit();

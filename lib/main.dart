@@ -7,8 +7,9 @@ import 'services/background.dart';
 import 'services/notifications.dart';
 import 'state/app_state.dart';
 import 'ui/theme.dart';
-import 'screens/login_screen.dart';
+import 'screens/group_select_screen.dart';
 import 'screens/home_screen.dart';
+import 'screens/login_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -46,7 +47,10 @@ class _Root extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final signedIn = context.select<AppState, bool>((s) => s.signedIn);
-    return signedIn ? const HomeScreen() : const LoginScreen();
+    final (signedIn, hasGroup) = context
+        .select<AppState, (bool, bool)>((s) => (s.signedIn, s.groupId != null));
+    if (!signedIn) return const LoginScreen();
+    if (!hasGroup) return const GroupSelectScreen();
+    return const HomeScreen();
   }
 }

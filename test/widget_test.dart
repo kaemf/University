@@ -105,4 +105,23 @@ void main() {
         '2');
     expect(WeekResolver.weekNameFor(fetched, s, flip: true), '1');
   });
+
+  test('group list parser extracts groups, faculty, course and deduplicates', () {
+    final groupHtml =
+        File('test/fixtures/group_list_sample.html').readAsStringSync();
+    final groups = ScheduleParser().parseGroups(groupHtml);
+
+    expect(groups, hasLength(4));
+    final knm = groups.firstWhere((g) => g.id == 459);
+    expect(knm.name, 'КНм-25-1');
+    expect(knm.faculty, "Факультет інформаційно-комп'ютерних технологій");
+    expect(knm.course, 'Магістри 2 курс');
+
+    final okm = groups.firstWhere((g) => g.id == 536);
+    expect(okm.name, 'ОКМ-6');
+    expect(okm.course, '1 курс');
+
+    final trimmed = groups.firstWhere((g) => g.id == 793);
+    expect(trimmed.name, 'ЗPhd-F2-25-1');
+  });
 }

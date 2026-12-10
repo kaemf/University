@@ -1,6 +1,7 @@
 import 'package:html/dom.dart';
 import 'package:html/parser.dart' as html_parser;
 
+import '../models/group_info.dart';
 import '../models/lesson.dart';
 
 /// Parses the ZTU schedule HTML into a [Schedule].
@@ -147,6 +148,53 @@ class ScheduleParser {
     final comma = txt.indexOf(',');
     if (comma >= 0) txt = txt.substring(0, comma);
     return _clean(txt);
+  }
+
+  /// Parses `/schedule/group/list` HTML into a deduplicated list of groups.
+  List<GroupInfo> parseGroups(String htmlSource) {
+    final doc = html_parser.parse(htmlSource);
+    final groups = <GroupInfo>[];
+    final seenIds = <int>{};
+
+    void addAnchor(Element a, String faculty, String course) {
+      final id = int.tryParse(a.attributes['data-id']?.trim() ?? '') ??
+          _idFromHref(a.attributes['href']);
+      if (id == null || !seenIds.add(id)) return;
+      final rawName = a.attributes['data-group'] ?? a.text;
+      final name = _clean(rawName);
+      if (name.isEmpty) return;
+      groups.add(GroupInfo(
+        id: id,
+        name: name,
+        faculty: faculty,
+        course: course,
+      ));
+    }
+
+    for (final fac in doc.querySelectorAll('.accordion-item[data-dir-group]')) {
+      final faculty = _clean(fac.querySelector('.gl-fac-name')?.text ?? '');
+      for (final courseEl in fac.querySelectorAll('section.gl-course')) {
+        final course =
+            _clean(courseEl.querySelector('.gl-course-title')?.text ?? '');
+        for (final a in courseEl.querySelectorAll('.gl-groups a')) {
+          addAnchor(a, faculty, course);
+        }
+      }
+    }
+
+    if (groups.isEmpty) {
+      for (final a in doc.querySelectorAll('a[href*="/schedule/group?id="]')) {
+        addAnchor(a, '', '');
+      }
+    }
+
+    return groups;
+  }
+
+  int? _idFromHref(String? href) {
+    if (href == null) return null;
+    final m = RegExp(r'[?&]id=(\d+)').firstMatch(href);
+    return m == null ? null : int.tryParse(m.group(1)!);
   }
 
   String _clean(String s) => s
